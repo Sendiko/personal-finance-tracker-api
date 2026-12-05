@@ -2,15 +2,16 @@
   "name": "personal-finance-tracker",
   "version": "1.0.0",
   "description": "",
-  "main": "index.ts",
+  "main": "src/main.ts",
   "scripts": {
     "build": "bunx tsc",
-    "start": "bun dist/index.js",
-    "dev": "bun --watch index.ts",
-    "db:migrate": "bun dist/src/database/cli.js migrate",
-    "db:reset": "bun dist/src/database/cli.js reset",
-    "db:seed": "bun dist/src/database/cli.js seed",
-    "db:setup": "bun run db:migrate && bun run db:seed"
+    "start": "bun dist/main.js",
+    "dev": "bun --watch src/main.ts",
+    "db:migrate": "bun dist/infrastructure/database/cli.js migrate",
+    "db:reset": "bun dist/infrastructure/database/cli.js reset",
+    "db:seed": "bun dist/infrastructure/database/cli.js seed",
+    "db:setup": "bun run db:migrate && bun run db:seed",
+    "test": "bun test"
   },
   "keywords": [],
   "author": "",

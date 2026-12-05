@@ -13,7 +13,7 @@ ENV NODE_ENV=production
 COPY package.json ./
 RUN bun install --production
 COPY --from=build /app/dist ./dist
-COPY public ./dist/public
+COPY public ./public
 
 EXPOSE 3000
 CMD ["bun", "run", "start"]
