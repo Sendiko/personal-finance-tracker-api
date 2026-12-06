@@ -4,7 +4,8 @@ import { sequelize } from "../sequelize";
 
 export interface TransactionAttributes {
   id: string;
-  name: string;
+  merchant: string;
+  description: string | null;
   amount: number;
   type: TransactionType;
   isTransfer: boolean;
@@ -19,7 +20,7 @@ export interface TransactionAttributes {
 
 export type TransactionCreationAttributes = Optional<
   TransactionAttributes,
-  "id" | "isTransfer" | "transferId" | "createdAt" | "updatedAt" | "deletedAt"
+  "id" | "description" | "isTransfer" | "transferId" | "createdAt" | "updatedAt" | "deletedAt"
 >;
 
 export class TransactionModel
@@ -27,7 +28,8 @@ export class TransactionModel
   implements TransactionAttributes
 {
   declare id: string;
-  declare name: string;
+  declare merchant: string;
+  declare description: string | null;
   declare amount: number;
   declare type: TransactionType;
   declare isTransfer: boolean;
@@ -47,9 +49,13 @@ TransactionModel.init(
       defaultValue: UUIDV4,
       primaryKey: true,
     },
-    name: {
+    merchant: {
       type: DataTypes.STRING,
       allowNull: false,
+    },
+    description: {
+      type: DataTypes.TEXT,
+      allowNull: true,
     },
     amount: {
       type: DataTypes.DECIMAL(15, 2),

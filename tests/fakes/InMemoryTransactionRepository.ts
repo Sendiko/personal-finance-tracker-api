@@ -115,7 +115,8 @@ export class InMemoryTransactionRepository implements ITransactionRepository {
     const id = txEntity.id ?? this.store.nextId("tx");
     const persisted = Transaction.reconstitute({
       id,
-      name: txEntity.name,
+      merchant: txEntity.merchant,
+      description: txEntity.description,
       amount: txEntity.amount,
       type: txEntity.type,
       isTransfer: txEntity.isTransfer,
@@ -146,7 +147,8 @@ export class InMemoryTransactionRepository implements ITransactionRepository {
       id,
       Transaction.reconstitute({
         id: existing.id,
-        name: existing.name,
+        merchant: existing.merchant,
+        description: existing.description,
         amount: existing.amount,
         type: existing.type,
         isTransfer: existing.isTransfer,

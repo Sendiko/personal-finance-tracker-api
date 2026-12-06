@@ -27,7 +27,8 @@ export class UpdateTransactionUseCase {
       }
 
       const updatedTx = existing.withUpdates({
-        name: input.name,
+        merchant: input.merchant,
+        description: input.description,
         amount: input.amount !== undefined ? Number(input.amount) : undefined,
         type: input.type,
         categoryId: input.categoryId,

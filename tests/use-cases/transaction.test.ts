@@ -56,25 +56,31 @@ describe("Transaction Use Cases", () => {
     const deleteTx = new DeleteTransactionUseCase(txRepo, walletRepo, uow);
     const getTx = new GetTransactionUseCase(txRepo);
 
-    // 1. Create expense of 200 on w1 -> w1 = 800
     const created = await createTx.execute({
       userId: "user-1",
-      name: "Dinner",
+      merchant: "Dinner",
+      description: "Team dinner at bistro",
       amount: 200,
       type: "expense",
       categoryId: cat.id!,
       walletId: w1.id!,
       date: "2026-11-10T10:00:00.000Z",
     });
+    expect(created.merchant).toBe("Dinner");
+    expect(created.description).toBe("Team dinner at bistro");
     expect(created.createdAt.toISOString()).toBe("2026-11-10T10:00:00.000Z");
     expect((await walletRepo.findById(w1.id!))?.balance).toBe(800);
 
     // 2. Update same wallet amount 200 -> 350 expense -> w1 = 650
-    await updateTx.execute({
+    const updated = await updateTx.execute({
       id: created.id,
       userId: "user-1",
+      merchant: "Bistro Central",
+      description: "Updated dinner note",
       amount: 350,
     });
+    expect(updated.merchant).toBe("Bistro Central");
+    expect(updated.description).toBe("Updated dinner note");
     expect((await walletRepo.findById(w1.id!))?.balance).toBe(650);
 
     // 3. Switch type expense -> income AND move wallet w1 -> w2 (amount 350)
@@ -98,7 +104,7 @@ describe("Transaction Use Cases", () => {
     // 5. Create & delete expense restores balance cleanly
     const exp = await createTx.execute({
       userId: "user-1",
-      name: "Taxi",
+      merchant: "Taxi",
       amount: 120,
       type: "expense",
       categoryId: cat.id!,
@@ -116,7 +122,7 @@ describe("Transaction Use Cases", () => {
 
     await createTx.execute({
       userId: "user-1",
-      name: "Salary",
+      merchant: "Salary",
       amount: 1000,
       type: "income",
       categoryId: cat.id!,
@@ -125,7 +131,8 @@ describe("Transaction Use Cases", () => {
     });
     await createTx.execute({
       userId: "user-1",
-      name: "Coffee",
+      merchant: "Coffee",
+      description: "Morning espresso",
       amount: 50,
       type: "expense",
       categoryId: cat.id!,
@@ -140,7 +147,8 @@ describe("Transaction Use Cases", () => {
       type: "expense",
     });
     expect(expensesOnly).toHaveLength(1);
-    expect(expensesOnly[0].name).toBe("Coffee");
+    expect(expensesOnly[0].merchant).toBe("Coffee");
+    expect(expensesOnly[0].description).toBe("Morning espresso");
 
     await expect(
       listTx.execute({

@@ -55,7 +55,7 @@ describe("Budget Use Cases", () => {
     // Expenses: 200 on w1, 100 on w2 on 2026-11-05, plus 50 transfer (must be excluded!)
     await txRepo.create(
       Transaction.create({
-        name: "Lunch",
+        merchant: "Lunch",
         amount: 200,
         type: "expense",
         isTransfer: false,
@@ -67,7 +67,7 @@ describe("Budget Use Cases", () => {
     );
     await txRepo.create(
       Transaction.create({
-        name: "Bill",
+        merchant: "Bill",
         amount: 100,
         type: "expense",
         isTransfer: false,
@@ -79,7 +79,7 @@ describe("Budget Use Cases", () => {
     );
     await txRepo.create(
       Transaction.create({
-        name: "Transfer",
+        merchant: "Transfer",
         amount: 50,
         type: "expense",
         isTransfer: true,

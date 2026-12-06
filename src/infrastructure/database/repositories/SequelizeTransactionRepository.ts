@@ -171,7 +171,8 @@ export class SequelizeTransactionRepository implements ITransactionRepository {
     const created = await TransactionModel.create(
       {
         id: txEntity.id,
-        name: txEntity.name,
+        merchant: txEntity.merchant,
+        description: txEntity.description,
         amount: txEntity.amount,
         type: txEntity.type,
         isTransfer: txEntity.isTransfer,
@@ -197,7 +198,8 @@ export class SequelizeTransactionRepository implements ITransactionRepository {
     }
 
     record.set({
-      name: txEntity.name,
+      merchant: txEntity.merchant,
+      description: txEntity.description,
       amount: txEntity.amount,
       type: txEntity.type,
       categoryId: txEntity.categoryId,

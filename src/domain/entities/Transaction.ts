@@ -3,7 +3,8 @@ import { assertTransactionType, TransactionType } from "../value-objects/Transac
 
 export interface TransactionProps {
   id?: string;
-  name: string;
+  merchant: string;
+  description?: string | null;
   amount: number;
   type: TransactionType;
   isTransfer: boolean;
@@ -18,7 +19,8 @@ export interface TransactionProps {
 
 export class Transaction {
   public readonly id?: string;
-  public readonly name: string;
+  public readonly merchant: string;
+  public readonly description: string | null;
   public readonly amount: number;
   public readonly type: TransactionType;
   public readonly isTransfer: boolean;
@@ -32,7 +34,8 @@ export class Transaction {
 
   private constructor(props: TransactionProps) {
     this.id = props.id;
-    this.name = props.name;
+    this.merchant = props.merchant;
+    this.description = props.description ?? null;
     this.amount = props.amount;
     this.type = props.type;
     this.isTransfer = props.isTransfer;
@@ -47,7 +50,8 @@ export class Transaction {
 
   static create(props: {
     id?: string;
-    name: string;
+    merchant: string;
+    description?: string | null;
     amount: number;
     type: unknown;
     isTransfer?: boolean;
@@ -57,8 +61,8 @@ export class Transaction {
     walletId: string;
     createdAt?: Date;
   }): Transaction {
-    if (typeof props.name !== "string" || props.name.trim().length === 0) {
-      throw new ValidationError("Transaction name is required.");
+    if (typeof props.merchant !== "string" || props.merchant.trim().length === 0) {
+      throw new ValidationError("Transaction merchant is required.");
     }
     const amount = Number(props.amount);
     if (!Number.isFinite(amount) || amount <= 0) {
@@ -71,7 +75,8 @@ export class Transaction {
     const type = assertTransactionType(props.type);
     return new Transaction({
       id: props.id,
-      name: props.name.trim(),
+      merchant: props.merchant.trim(),
+      description: props.description ?? null,
       amount,
       type,
       isTransfer: props.isTransfer ?? false,
@@ -88,17 +93,21 @@ export class Transaction {
   }
 
   withUpdates(updates: {
-    name?: string;
+    merchant?: string;
+    description?: string | null;
     amount?: number;
     type?: unknown;
     categoryId?: string;
     walletId?: string;
     createdAt?: Date;
   }): Transaction {
-    const name = updates.name !== undefined ? updates.name : this.name;
-    if (typeof name !== "string" || name.trim().length === 0) {
-      throw new ValidationError("Transaction name is required.");
+    const merchant = updates.merchant !== undefined ? updates.merchant : this.merchant;
+    if (typeof merchant !== "string" || merchant.trim().length === 0) {
+      throw new ValidationError("Transaction merchant is required.");
     }
+
+    const description =
+      updates.description !== undefined ? updates.description : this.description;
 
     const amount = updates.amount !== undefined ? Number(updates.amount) : this.amount;
     if (!Number.isFinite(amount) || amount <= 0) {
@@ -114,7 +123,8 @@ export class Transaction {
 
     return new Transaction({
       id: this.id,
-      name: name.trim(),
+      merchant: merchant.trim(),
+      description,
       amount,
       type,
       isTransfer: this.isTransfer,

@@ -57,7 +57,8 @@ export function toCategoryEntity(model: CategoryModel): Category {
 export function toTransactionEntity(model: TransactionModel): Transaction {
   return Transaction.reconstitute({
     id: model.id,
-    name: model.name,
+    merchant: model.merchant,
+    description: model.description ?? null,
     amount: Number(model.amount),
     type: model.type as TransactionType,
     isTransfer: Boolean(model.isTransfer),

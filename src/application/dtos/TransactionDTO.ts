@@ -14,7 +14,8 @@ export interface ListTransactionsInputDTO {
 
 export interface CreateTransactionInputDTO {
   userId: string;
-  name: string;
+  merchant: string;
+  description?: string | null;
   amount: number;
   type: unknown;
   isTransfer?: boolean;
@@ -27,7 +28,8 @@ export interface CreateTransactionInputDTO {
 export interface UpdateTransactionInputDTO {
   id: string;
   userId: string;
-  name?: string;
+  merchant?: string;
+  description?: string | null;
   amount?: number;
   type?: unknown;
   categoryId?: string;
@@ -37,7 +39,8 @@ export interface UpdateTransactionInputDTO {
 
 export interface TransactionOutputDTO {
   id: string;
-  name: string;
+  merchant: string;
+  description: string | null;
   amount: number;
   type: TransactionType;
   isTransfer: boolean;
@@ -58,7 +61,8 @@ export function toTransactionOutputDTO(
 ): TransactionOutputDTO {
   const dto: TransactionOutputDTO = {
     id: transaction.id!,
-    name: transaction.name,
+    merchant: transaction.merchant,
+    description: transaction.description,
     amount: transaction.amount,
     type: transaction.type,
     isTransfer: transaction.isTransfer,

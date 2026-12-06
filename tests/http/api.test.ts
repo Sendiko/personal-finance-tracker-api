@@ -292,7 +292,8 @@ describe("HTTP API Integration (Clean Architecture + In-Memory Repositories)", (
       url: "/api/transactions",
       headers: authHeaders,
       body: {
-        name: "Lunch",
+        merchant: "Lunch",
+        description: "Noodle soup",
         amount: 100,
         type: "expense",
         categoryId: cat.id,
@@ -300,6 +301,11 @@ describe("HTTP API Integration (Clean Architecture + In-Memory Repositories)", (
       },
     });
     expect(txRes.status).toBe(201);
+    const createdTx = txRes.json<{
+      transaction: { merchant: string; description: string | null };
+    }>().transaction;
+    expect(createdTx.merchant).toBe("Lunch");
+    expect(createdTx.description).toBe("Noodle soup");
 
     const w1AfterTx = await dispatch(app, {
       method: "GET",

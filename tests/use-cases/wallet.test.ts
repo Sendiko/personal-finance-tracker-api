@@ -38,7 +38,7 @@ describe("Wallet Use Cases", () => {
 
     await txRepo.create(
       Transaction.create({
-        name: "Lunch",
+        merchant: "Lunch",
         amount: 50,
         type: "expense",
         categoryId: "cat-1",

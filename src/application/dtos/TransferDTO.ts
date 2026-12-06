@@ -40,7 +40,7 @@ export function toTransferOutputDTO(pair: {
 }): TransferOutputDTO {
   return {
     transferId: pair.source.transaction.transferId!,
-    name: pair.source.transaction.name,
+    name: pair.source.transaction.merchant,
     amount: pair.source.transaction.amount,
     categoryId: pair.source.transaction.categoryId,
     sourceWalletId: pair.source.transaction.walletId,

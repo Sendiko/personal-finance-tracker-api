@@ -36,7 +36,7 @@ describe("GetSpendingAnalysisUseCase", () => {
     // Current month (SEP): 600 Food, 200 Transport -> total 800
     await txRepo.create(
       Transaction.create({
-        name: "Groceries",
+        merchant: "Groceries",
         amount: 600,
         type: "expense",
         categoryId: food.id!,
@@ -47,7 +47,7 @@ describe("GetSpendingAnalysisUseCase", () => {
     );
     await txRepo.create(
       Transaction.create({
-        name: "Train",
+        merchant: "Train",
         amount: 200,
         type: "expense",
         categoryId: transport.id!,
@@ -59,7 +59,7 @@ describe("GetSpendingAnalysisUseCase", () => {
     // Transfer & income must be ignored
     await txRepo.create(
       Transaction.create({
-        name: "Transfer",
+        merchant: "Transfer",
         amount: 500,
         type: "expense",
         isTransfer: true,
@@ -72,7 +72,7 @@ describe("GetSpendingAnalysisUseCase", () => {
     );
     await txRepo.create(
       Transaction.create({
-        name: "Salary",
+        merchant: "Salary",
         amount: 5000,
         type: "income",
         categoryId: food.id!,
@@ -85,7 +85,7 @@ describe("GetSpendingAnalysisUseCase", () => {
     // Previous month (AUG): 1000
     await txRepo.create(
       Transaction.create({
-        name: "Aug Food",
+        merchant: "Aug Food",
         amount: 1000,
         type: "expense",
         categoryId: food.id!,

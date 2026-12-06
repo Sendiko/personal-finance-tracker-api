@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { Budget } from "../../src/domain/entities/Budget";
 import { Category } from "../../src/domain/entities/Category";
+import { Transaction } from "../../src/domain/entities/Transaction";
 import { Wallet } from "../../src/domain/entities/Wallet";
 import { ValidationError } from "../../src/domain/errors/ValidationError";
 import { assertCategoryIcon } from "../../src/domain/value-objects/CategoryIcon";
@@ -108,5 +109,36 @@ describe("Domain Value Objects & Entities", () => {
     expect(exhausted.remainingAmount).toBe(0);
     expect(exhausted.totalPercentageUsed).toBe(100);
     expect(exhausted.remainingToday).toBe(0);
+  });
+
+  it("validates Transaction merchant and optional description on create and update", () => {
+    expect(() =>
+      Transaction.create({
+        merchant: "   ",
+        amount: 50,
+        type: "expense",
+        categoryId: "cat-1",
+        userId: "u-1",
+        walletId: "w-1",
+      })
+    ).toThrow(ValidationError);
+
+    const tx = Transaction.create({
+      merchant: "  Starbucks  ",
+      amount: 5.5,
+      type: "expense",
+      categoryId: "cat-1",
+      userId: "u-1",
+      walletId: "w-1",
+    });
+    expect(tx.merchant).toBe("Starbucks");
+    expect(tx.description).toBeNull();
+
+    const updated = tx.withUpdates({
+      merchant: "Blue Bottle",
+      description: "Iced latte",
+    });
+    expect(updated.merchant).toBe("Blue Bottle");
+    expect(updated.description).toBe("Iced latte");
   });
 });

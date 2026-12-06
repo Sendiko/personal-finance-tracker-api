@@ -39,7 +39,7 @@ export class Transfer {
       params.name && params.name.trim().length > 0 ? params.name.trim() : "Wallet transfer";
 
     const source = Transaction.create({
-      name: transferName,
+      merchant: transferName,
       amount: params.amount,
       type: "expense",
       isTransfer: true,
@@ -51,7 +51,7 @@ export class Transfer {
     });
 
     const destination = Transaction.create({
-      name: transferName,
+      merchant: transferName,
       amount: params.amount,
       type: "income",
       isTransfer: true,
@@ -71,7 +71,7 @@ export class Transfer {
   }
 
   get name(): string {
-    return this.source.name;
+    return this.source.merchant;
   }
 
   get amount(): number {

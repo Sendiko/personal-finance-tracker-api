@@ -34,7 +34,7 @@ export class UpdateTransferUseCase {
       const oldSource = existing.source.transaction;
       const oldDest = existing.destination.transaction;
 
-      const nextName = input.name !== undefined ? input.name : oldSource.name;
+      const nextName = input.name !== undefined ? input.name : oldSource.merchant;
       const nextAmount = input.amount !== undefined ? Number(input.amount) : oldSource.amount;
       const nextSourceWalletId = input.sourceWalletId ?? oldSource.walletId;
       const nextDestinationWalletId = input.destinationWalletId ?? oldDest.walletId;
@@ -102,7 +102,7 @@ export class UpdateTransferUseCase {
 
       const updatedSourceTx = await this.transactionRepository.update(
         oldSource.withUpdates({
-          name: transferDisplayName,
+          merchant: transferDisplayName,
           amount: nextAmount,
           type: "expense",
           categoryId: nextCategoryId,
@@ -114,7 +114,7 @@ export class UpdateTransferUseCase {
 
       const updatedDestTx = await this.transactionRepository.update(
         oldDest.withUpdates({
-          name: transferDisplayName,
+          merchant: transferDisplayName,
           amount: nextAmount,
           type: "income",
           categoryId: nextCategoryId,

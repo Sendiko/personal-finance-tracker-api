@@ -69,11 +69,21 @@ export class TransactionController {
   async store(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const user = requireAuthenticatedUser(req);
-      const { name, amount, type, isTransfer, transferId, categoryId, walletId, date } =
-        req.body ?? {};
+      const {
+        merchant,
+        description,
+        amount,
+        type,
+        isTransfer,
+        transferId,
+        categoryId,
+        walletId,
+        date,
+      } = req.body ?? {};
       const transaction = await this.createTransactionUseCase.execute({
         userId: user.id,
-        name,
+        merchant,
+        description,
         amount,
         type,
         isTransfer,
@@ -96,11 +106,13 @@ export class TransactionController {
     try {
       const user = requireAuthenticatedUser(req);
       const id = getRouteParam(req, "id");
-      const { name, amount, type, categoryId, walletId, date } = req.body ?? {};
+      const { merchant, description, amount, type, categoryId, walletId, date } =
+        req.body ?? {};
       const transaction = await this.updateTransactionUseCase.execute({
         id,
         userId: user.id,
-        name,
+        merchant,
+        description,
         amount,
         type,
         categoryId,

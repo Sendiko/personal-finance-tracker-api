@@ -32,7 +32,8 @@ export class CreateTransactionUseCase {
       }
 
       const transaction = Transaction.create({
-        name: input.name,
+        merchant: input.merchant,
+        description: input.description,
         amount: Number(input.amount),
         type: input.type,
         isTransfer: input.isTransfer ?? false,

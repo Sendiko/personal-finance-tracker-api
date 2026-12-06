@@ -90,7 +90,7 @@ describe("User Use Cases", () => {
 
     await txRepo.create(
       Transaction.create({
-        name: "Coffee",
+        merchant: "Coffee",
         amount: 25,
         type: "expense",
         isTransfer: false,
@@ -101,7 +101,7 @@ describe("User Use Cases", () => {
     );
     await txRepo.create(
       Transaction.create({
-        name: "Transfer",
+        merchant: "Transfer",
         amount: 100,
         type: "expense",
         isTransfer: true,
