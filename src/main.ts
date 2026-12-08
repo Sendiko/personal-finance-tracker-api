@@ -29,9 +29,23 @@ async function start(): Promise<void> {
     const container = createContainer();
     const app = createApp(container.apiRouter, config.corsOrigins, resolvePublicDir());
 
-    app.listen(config.port, () => {
+    if (config.notifications.enabled) {
+      container.notificationScheduler.start();
+    }
+
+    const server = app.listen(config.port, () => {
       console.log(`Server is running on http://localhost:${config.port}`);
     });
+
+    const shutdown = () => {
+      container.notificationScheduler.stop();
+      server.close(() => {
+        process.exit(0);
+      });
+    };
+
+    process.on("SIGINT", shutdown);
+    process.on("SIGTERM", shutdown);
   } catch (error) {
     console.error("Server startup failed:", error);
     process.exitCode = 1;

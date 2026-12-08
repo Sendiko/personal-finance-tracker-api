@@ -31,6 +31,15 @@ services:
       DB_PASS: ${DB_PASS:-change-me}
       DB_HOST: db
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
+      FIREBASE_SERVICE_ACCOUNT_PATH: ${FIREBASE_SERVICE_ACCOUNT_PATH:-/app/fintrack-firebase-adminsdk.json}
+      FIREBASE_SERVICE_ACCOUNT_JSON: ${FIREBASE_SERVICE_ACCOUNT_JSON:-}
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
+      FIREBASE_CLIENT_EMAIL: ${FIREBASE_CLIENT_EMAIL:-}
+      FIREBASE_PRIVATE_KEY: ${FIREBASE_PRIVATE_KEY:-}
+      NOTIFICATIONS_ENABLED: ${NOTIFICATIONS_ENABLED:-true}
+      DEFAULT_NOTIFICATION_TIMEZONE: ${DEFAULT_NOTIFICATION_TIMEZONE:-Asia/Jakarta}
+    volumes:
+      - ./fintrack-firebase-adminsdk.json:/app/fintrack-firebase-adminsdk.json:ro
     ports:
       - "${APP_PORT:-3000}:3000"
     command: ["sh", "-c", "bun run db:migrate && bun run start"]

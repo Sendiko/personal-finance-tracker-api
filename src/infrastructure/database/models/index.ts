@@ -1,5 +1,7 @@
 import { BudgetModel } from "./BudgetModel";
 import { CategoryModel } from "./CategoryModel";
+import { DeviceTokenModel } from "./DeviceTokenModel";
+import { NotificationPreferenceModel } from "./NotificationPreferenceModel";
 import { TransactionModel } from "./TransactionModel";
 import { UserModel } from "./UserModel";
 import { WalletModel } from "./WalletModel";
@@ -15,6 +17,11 @@ export function defineAssociations(): void {
   UserModel.hasMany(CategoryModel, { foreignKey: "userId" });
   UserModel.hasMany(BudgetModel, { foreignKey: "userId" });
   UserModel.hasMany(TransactionModel, { foreignKey: "userId" });
+  UserModel.hasMany(DeviceTokenModel, { foreignKey: "userId" });
+  UserModel.hasOne(NotificationPreferenceModel, { foreignKey: "userId" });
+
+  DeviceTokenModel.belongsTo(UserModel, { foreignKey: "userId" });
+  NotificationPreferenceModel.belongsTo(UserModel, { foreignKey: "userId" });
 
   WalletModel.belongsTo(UserModel, { foreignKey: "userId" });
   WalletModel.hasMany(TransactionModel, { foreignKey: "walletId" });
@@ -39,4 +46,6 @@ export {
   CategoryModel,
   TransactionModel,
   BudgetModel,
+  DeviceTokenModel,
+  NotificationPreferenceModel,
 };

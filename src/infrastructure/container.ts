@@ -1,8 +1,11 @@
 import { Router } from "express";
 import { IBudgetRepository } from "../application/interfaces/IBudgetRepository";
 import { ICategoryRepository } from "../application/interfaces/ICategoryRepository";
+import { IDeviceTokenRepository } from "../application/interfaces/IDeviceTokenRepository";
 import { IIdGenerator } from "../application/interfaces/IIdGenerator";
+import { INotificationPreferenceRepository } from "../application/interfaces/INotificationPreferenceRepository";
 import { IPasswordHasher } from "../application/interfaces/IPasswordHasher";
+import { IPushNotificationService } from "../application/interfaces/IPushNotificationService";
 import { ITokenService } from "../application/interfaces/ITokenService";
 import { ITransactionRepository } from "../application/interfaces/ITransactionRepository";
 import { IUnitOfWork } from "../application/interfaces/IUnitOfWork";
@@ -20,6 +23,13 @@ import { DeleteCategoryUseCase } from "../application/use-cases/category/DeleteC
 import { GetCategoryUseCase } from "../application/use-cases/category/GetCategoryUseCase";
 import { ListCategoriesUseCase } from "../application/use-cases/category/ListCategoriesUseCase";
 import { UpdateCategoryUseCase } from "../application/use-cases/category/UpdateCategoryUseCase";
+import { GetNotificationPreferenceUseCase } from "../application/use-cases/notification/GetNotificationPreferenceUseCase";
+import { ListDeviceTokensUseCase } from "../application/use-cases/notification/ListDeviceTokensUseCase";
+import { ProcessScheduledNotificationsUseCase } from "../application/use-cases/notification/ProcessScheduledNotificationsUseCase";
+import { RegisterDeviceTokenUseCase } from "../application/use-cases/notification/RegisterDeviceTokenUseCase";
+import { SendTestNotificationUseCase } from "../application/use-cases/notification/SendTestNotificationUseCase";
+import { UnregisterDeviceTokenUseCase } from "../application/use-cases/notification/UnregisterDeviceTokenUseCase";
+import { UpdateNotificationPreferenceUseCase } from "../application/use-cases/notification/UpdateNotificationPreferenceUseCase";
 import { CreateTransactionUseCase } from "../application/use-cases/transaction/CreateTransactionUseCase";
 import { DeleteTransactionUseCase } from "../application/use-cases/transaction/DeleteTransactionUseCase";
 import { GetTransactionUseCase } from "../application/use-cases/transaction/GetTransactionUseCase";
@@ -47,18 +57,23 @@ import config from "./config/config";
 import { SequelizeUnitOfWork } from "./database/SequelizeUnitOfWork";
 import { SequelizeBudgetRepository } from "./database/repositories/SequelizeBudgetRepository";
 import { SequelizeCategoryRepository } from "./database/repositories/SequelizeCategoryRepository";
+import { SequelizeDeviceTokenRepository } from "./database/repositories/SequelizeDeviceTokenRepository";
+import { SequelizeNotificationPreferenceRepository } from "./database/repositories/SequelizeNotificationPreferenceRepository";
 import { SequelizeTransactionRepository } from "./database/repositories/SequelizeTransactionRepository";
 import { SequelizeUserRepository } from "./database/repositories/SequelizeUserRepository";
 import { SequelizeWalletRepository } from "./database/repositories/SequelizeWalletRepository";
 import { AnalysisController } from "./http/controllers/AnalysisController";
 import { BudgetController } from "./http/controllers/BudgetController";
 import { CategoryController } from "./http/controllers/CategoryController";
+import { NotificationController } from "./http/controllers/NotificationController";
 import { TransactionController } from "./http/controllers/TransactionController";
 import { TransferController } from "./http/controllers/TransferController";
 import { UserController } from "./http/controllers/UserController";
 import { WalletController } from "./http/controllers/WalletController";
 import { createAuthMiddleware } from "./http/middlewares/authMiddleware";
 import { createApiRouter } from "./http/routes";
+import { FcmPushNotificationService } from "./notifications/FcmPushNotificationService";
+import { NotificationScheduler } from "./notifications/NotificationScheduler";
 import { BcryptPasswordHasher } from "./security/BcryptPasswordHasher";
 import { CryptoIdGenerator } from "./security/CryptoIdGenerator";
 import { JwtTokenService } from "./security/JwtTokenService";
@@ -69,14 +84,19 @@ export interface ContainerDependencies {
   categoryRepository?: ICategoryRepository;
   transactionRepository?: ITransactionRepository;
   budgetRepository?: IBudgetRepository;
+  deviceTokenRepository?: IDeviceTokenRepository;
+  notificationPreferenceRepository?: INotificationPreferenceRepository;
+  pushNotificationService?: IPushNotificationService;
   unitOfWork?: IUnitOfWork;
   passwordHasher?: IPasswordHasher;
   tokenService?: ITokenService;
   idGenerator?: IIdGenerator;
+  defaultNotificationTimezone?: string;
 }
 
 export interface AppContainer {
   apiRouter: Router;
+  notificationScheduler: NotificationScheduler;
   controllers: {
     userController: UserController;
     walletController: WalletController;
@@ -85,6 +105,7 @@ export interface AppContainer {
     transferController: TransferController;
     budgetController: BudgetController;
     analysisController: AnalysisController;
+    notificationController: NotificationController;
   };
 }
 
@@ -95,6 +116,14 @@ export function createContainer(overrides: ContainerDependencies = {}): AppConta
   const transactionRepository =
     overrides.transactionRepository ?? new SequelizeTransactionRepository();
   const budgetRepository = overrides.budgetRepository ?? new SequelizeBudgetRepository();
+  const deviceTokenRepository =
+    overrides.deviceTokenRepository ?? new SequelizeDeviceTokenRepository();
+  const notificationPreferenceRepository =
+    overrides.notificationPreferenceRepository ?? new SequelizeNotificationPreferenceRepository();
+  const pushNotificationService =
+    overrides.pushNotificationService ?? new FcmPushNotificationService(config.firebase);
+  const defaultNotificationTimezone =
+    overrides.defaultNotificationTimezone ?? config.notifications.defaultTimezone;
   const unitOfWork = overrides.unitOfWork ?? new SequelizeUnitOfWork();
   const passwordHasher = overrides.passwordHasher ?? new BcryptPasswordHasher();
   const tokenService = overrides.tokenService ?? new JwtTokenService(config.jwtSecret);
@@ -163,6 +192,33 @@ export function createContainer(overrides: ContainerDependencies = {}): AppConta
     new GetSpendingAnalysisUseCase(transactionRepository, categoryRepository)
   );
 
+  const notificationController = new NotificationController(
+    new RegisterDeviceTokenUseCase(
+      deviceTokenRepository,
+      notificationPreferenceRepository,
+      defaultNotificationTimezone
+    ),
+    new UnregisterDeviceTokenUseCase(deviceTokenRepository),
+    new ListDeviceTokensUseCase(deviceTokenRepository),
+    new GetNotificationPreferenceUseCase(
+      notificationPreferenceRepository,
+      defaultNotificationTimezone
+    ),
+    new UpdateNotificationPreferenceUseCase(
+      notificationPreferenceRepository,
+      defaultNotificationTimezone
+    ),
+    new SendTestNotificationUseCase(deviceTokenRepository, pushNotificationService)
+  );
+
+  const processScheduledNotificationsUseCase = new ProcessScheduledNotificationsUseCase(
+    deviceTokenRepository,
+    notificationPreferenceRepository,
+    pushNotificationService,
+    defaultNotificationTimezone
+  );
+  const notificationScheduler = new NotificationScheduler(processScheduledNotificationsUseCase);
+
   const apiRouter = createApiRouter({
     userController,
     walletController,
@@ -171,11 +227,13 @@ export function createContainer(overrides: ContainerDependencies = {}): AppConta
     transferController,
     budgetController,
     analysisController,
+    notificationController,
     authMiddleware,
   });
 
   return {
     apiRouter,
+    notificationScheduler,
     controllers: {
       userController,
       walletController,
@@ -184,6 +242,7 @@ export function createContainer(overrides: ContainerDependencies = {}): AppConta
       transferController,
       budgetController,
       analysisController,
+      notificationController,
     },
   };
 }

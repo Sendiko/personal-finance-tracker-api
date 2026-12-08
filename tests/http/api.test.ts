@@ -7,9 +7,12 @@ import path from "path";
 import { createContainer } from "../../src/infrastructure/container";
 import { createApp } from "../../src/infrastructure/http/app";
 import { FakePasswordHasher } from "../fakes/FakePasswordHasher";
+import { FakePushNotificationService } from "../fakes/FakePushNotificationService";
 import { FakeTokenService } from "../fakes/FakeTokenService";
 import { InMemoryBudgetRepository } from "../fakes/InMemoryBudgetRepository";
 import { InMemoryCategoryRepository } from "../fakes/InMemoryCategoryRepository";
+import { InMemoryDeviceTokenRepository } from "../fakes/InMemoryDeviceTokenRepository";
+import { InMemoryNotificationPreferenceRepository } from "../fakes/InMemoryNotificationPreferenceRepository";
 import { InMemoryStore } from "../fakes/InMemoryStore";
 import { InMemoryTransactionRepository } from "../fakes/InMemoryTransactionRepository";
 import { InMemoryUnitOfWork } from "../fakes/InMemoryUnitOfWork";
@@ -143,6 +146,9 @@ describe("HTTP API Integration (Clean Architecture + In-Memory Repositories)", (
       categoryRepository: new InMemoryCategoryRepository(store),
       transactionRepository: new InMemoryTransactionRepository(store),
       budgetRepository: new InMemoryBudgetRepository(store),
+      deviceTokenRepository: new InMemoryDeviceTokenRepository(store),
+      notificationPreferenceRepository: new InMemoryNotificationPreferenceRepository(store),
+      pushNotificationService: new FakePushNotificationService(),
       unitOfWork: new InMemoryUnitOfWork(),
       passwordHasher: new FakePasswordHasher(),
       tokenService: new FakeTokenService(),
@@ -368,7 +374,77 @@ describe("HTTP API Integration (Clean Architecture + In-Memory Repositories)", (
       analysisRes.json<{ data: { totalSpending: number } }>().data.totalSpending
     ).toBe(100);
 
-    // 11. User delete returns 200
+    // 11. Notifications (FCM device tokens, preferences, test push)
+    const regDeviceRes = await dispatch(app, {
+      method: "POST",
+      url: "/api/notifications/devices",
+      headers: authHeaders,
+      body: {
+        token: "fcm-device-token-1",
+        platform: "android",
+        deviceName: "Pixel 8",
+        timezone: "Asia/Jakarta",
+      },
+    });
+    expect(regDeviceRes.status).toBe(201);
+    expect(regDeviceRes.json<{ device: { token: string } }>().device.token).toBe(
+      "fcm-device-token-1"
+    );
+
+    const listDevicesRes = await dispatch(app, {
+      method: "GET",
+      url: "/api/notifications/devices",
+      headers: authHeaders,
+    });
+    expect(listDevicesRes.status).toBe(200);
+    expect(listDevicesRes.json<{ devices: unknown[] }>().devices).toHaveLength(1);
+
+    const getPrefsRes = await dispatch(app, {
+      method: "GET",
+      url: "/api/notifications/preferences",
+      headers: authHeaders,
+    });
+    expect(getPrefsRes.status).toBe(200);
+    expect(getPrefsRes.json<{ preferences: { breakfastTime: string } }>().preferences.breakfastTime).toBe(
+      "08:00"
+    );
+
+    const updatePrefsRes = await dispatch(app, {
+      method: "PUT",
+      url: "/api/notifications/preferences",
+      headers: authHeaders,
+      body: {
+        breakfastTime: "07:45",
+        dinnerTime: "19:30",
+      },
+    });
+    expect(updatePrefsRes.status).toBe(200);
+    expect(
+      updatePrefsRes.json<{ preferences: { breakfastTime: string; dinnerTime: string } }>()
+        .preferences
+    ).toMatchObject({
+      breakfastTime: "07:45",
+      dinnerTime: "19:30",
+    });
+
+    const testPushRes = await dispatch(app, {
+      method: "POST",
+      url: "/api/notifications/test",
+      headers: authHeaders,
+      body: { title: "Hello", body: "Testing FCM" },
+    });
+    expect(testPushRes.status).toBe(200);
+    expect(testPushRes.json<{ result: { successCount: number } }>().result.successCount).toBe(1);
+
+    const unregDeviceRes = await dispatch(app, {
+      method: "DELETE",
+      url: "/api/notifications/devices",
+      headers: authHeaders,
+      body: { token: "fcm-device-token-1" },
+    });
+    expect(unregDeviceRes.status).toBe(200);
+
+    // 12. User delete returns 200
     const delUserRes = await dispatch(app, {
       method: "DELETE",
       url: `/api/users/${userId}`,

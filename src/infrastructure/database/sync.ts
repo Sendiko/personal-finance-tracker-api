@@ -3,6 +3,8 @@ import {
   BudgetModel,
   CategoryModel,
   defineAssociations,
+  DeviceTokenModel,
+  NotificationPreferenceModel,
   TransactionModel,
   UserModel,
   WalletModel,
@@ -48,4 +50,10 @@ export async function syncDatabase(options: { alter?: boolean } = { alter: true 
 
   await BudgetModel.sync(options);
   console.log("Budget Table created successfully.");
+
+  await DeviceTokenModel.sync(options);
+  console.log("DeviceToken Table created successfully.");
+
+  await NotificationPreferenceModel.sync(options);
+  console.log("NotificationPreference Table created successfully.");
 }

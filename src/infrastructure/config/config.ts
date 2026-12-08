@@ -12,6 +12,17 @@ export interface AppConfig {
     host: string;
   };
   jwtSecret: string;
+  firebase: {
+    serviceAccountPath: string;
+    serviceAccountJson: string;
+    projectId: string;
+    clientEmail: string;
+    privateKey: string;
+  };
+  notifications: {
+    enabled: boolean;
+    defaultTimezone: string;
+  };
 }
 
 const config: AppConfig = {
@@ -27,6 +38,17 @@ const config: AppConfig = {
     host: process.env.DB_HOST || "",
   },
   jwtSecret: process.env.JWT_SECRET || "",
+  firebase: {
+    serviceAccountPath: process.env.FIREBASE_SERVICE_ACCOUNT_PATH || "",
+    serviceAccountJson: process.env.FIREBASE_SERVICE_ACCOUNT_JSON || "",
+    projectId: process.env.FIREBASE_PROJECT_ID || "",
+    clientEmail: process.env.FIREBASE_CLIENT_EMAIL || "",
+    privateKey: (process.env.FIREBASE_PRIVATE_KEY || "").replace(/\\n/g, "\n"),
+  },
+  notifications: {
+    enabled: process.env.NOTIFICATIONS_ENABLED !== "false",
+    defaultTimezone: process.env.DEFAULT_NOTIFICATION_TIMEZONE || "Asia/Jakarta",
+  },
 };
 
 export default config;
